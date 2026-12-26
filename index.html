@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>성경 타자연습</title>
+  <style>
+    @font-face {
+    font-family: 'OwnglyphKonkon';
+    src: url('./OwnglyphKonkon.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  body {
+    font-family: 'OwnglyphKonkon', sans-serif;
+  }
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --secondary-bg: #eef2ff;
+      --secondary-hover: #e0e7ff;
+      --surface-soft: #f9fafb;
+      --correct: #16a34a;
+      --wrong: #dc2626;
+      --wrong-bg: #fee2e2;
+      --done-bg: #ecfdf5;
+      --done-text: #065f46;
+      --border: #e5e7eb;
+      --shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #60a5fa;
+      --accent-hover: #3b82f6;
+      --secondary-bg: #1e3a5f;
+      --secondary-hover: #274b78;
+      --surface-soft: #0f172a;
+      --correct: #4ade80;
+      --wrong: #f87171;
+      --wrong-bg: rgba(248, 113, 113, 0.18);
+      --done-bg: rgba(74, 222, 128, 0.14);
+      --done-text: #86efac;
+      --border: #334155;
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    header h1 {
+      margin: 0 0 4px;
+      font-size: 1.6rem;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    select, button {
+      font: inherit;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+
+    button {
+      cursor: pointer;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      font-weight: 600;
+      transition: background 0.15s ease;
+    }
+
+    [data-theme="dark"] button {
+      color: #0f172a;
+    }
+
+    button:hover { background: var(--accent-hover); }
+
+    button.secondary {
+      background: var(--secondary-bg);
+      color: var(--accent);
+    }
+
+    button.secondary:hover { background: var(--secondary-hover); }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .stat-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .verse-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .target-text {
+      font-size: 1.25rem;
+      padding: 16px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      min-height: 76px;
+      word-break: keep-all;
+      letter-spacing: 0.01em;
+    }
+
+    .char-correct { color: var(--correct); }
+    .char-wrong {
+      color: var(--wrong);
+      background: var(--wrong-bg);
+      border-radius: 2px;
+    }
+    .char-current {
+      text-decoration: underline;
+      text-decoration-color: var(--accent);
+      text-underline-offset: 4px;
+    }
+
+    textarea {
+      width: 100%;
+      margin-top: 12px;
+      padding: 14px;
+      font: inherit;
+      font-size: 1.15rem;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      resize: none;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.2s ease;
+    }
+
+    textarea:focus { border-color: var(--accent); }
+
+    .hint {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .file-fallback {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .done-banner {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--done-bg);
+      color: var(--done-text);
+      font-weight: 600;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>📖 성경 타자연습</h1>
+        <p>개역한글 JSON 기반 · 진행 위치 자동 저장</p>
+      </div>
+      <button id="themeToggle" class="secondary" type="button" aria-label="테마 전환">🌙 다크모드</button>
+    </header>
+
+    <div class="card">
+      <div class="controls">
+        <select id="bookSelect" aria-label="성경 책 선택"></select>
+        <select id="chapterSelect" aria-label="장 선택"></select>
+        <button id="prevBtn" class="secondary" type="button">이전 절</button>
+        <button id="nextBtn" class="secondary" type="button">다음 절</button>
+        <button id="resetBtn" type="button">처음부터</button>
+      </div>
+
+      <div class="file-fallback" id="fileFallback" style="display:none;">
+        로컬 파일로 열어서 자동 불러오기가 차단되었습니다. 아래에서 <strong>bible_krv.json</strong>을 직접 선택해 주세요:
+        <input type="file" id="jsonFileInput" accept=".json" />
+      </div>
+
+      <div class="stats">
+        <div class="stat-box">
+          <div class="stat-label">진행률</div>
+          <div class="stat-value" id="progressStat">- / -</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">정확도</div>
+          <div class="stat-value" id="accuracyStat">100%</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">타수 (CPM)</div>
+          <div class="stat-value" id="cpmStat">0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="verse-meta">
+        <span id="verseTitle">불러오는 중...</span>
+        <span id="verseCounter"></span>
+      </div>
+      <div class="target-text" id="targetText"></div>
+      <textarea id="typingInput" rows="2" placeholder="여기에 위 구절을 그대로 입력하세요. (정확히 입력 후 Enter로 다음 절)" disabled></textarea>
+      <div class="hint">
+        <span>Enter 키로 다음 절로 넘어갈 수 있습니다.</span>
+        <span>브라우저에 마지막 위치가 자동 저장됩니다.</span>
+      </div>
+      <div class="done-banner" id="doneBanner">이 장을 모두 완료했습니다! 다음 장으로 넘어가 보세요.</div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'bible_typing_progress_v1';
+    const THEME_KEY = 'bible_typing_theme_v1';
+
+    let bibleData = [];
+    let books = [];
+    let currentBook = '';
+    let currentChapter = 1;
+    let currentVerseIndex = 0;
+    let startTime = null;
+
+    const themeToggle = document.getElementById('themeToggle');
+    const bookSelect = document.getElementById('bookSelect');
+    const chapterSelect = document.getElementById('chapterSelect');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const fileFallback = document.getElementById('fileFallback');
+    const jsonFileInput = document.getElementById('jsonFileInput');
+
+    const verseTitle = document.getElementById('verseTitle');
+    const verseCounter = document.getElementById('verseCounter');
+    const targetTextEl = document.getElementById('targetText');
+    const typingInput = document.getElementById('typingInput');
+    const doneBanner = document.getElementById('doneBanner');
+
+    const progressStat = document.getElementById('progressStat');
+    const accuracyStat = document.getElementById('accuracyStat');
+    const cpmStat = document.getElementById('cpmStat');
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      themeToggle.textContent = theme === 'dark' ? '☀️ 라이트모드' : '🌙 다크모드';
+      localStorage.setItem(THEME_KEY, theme);
+    }
+
+    const savedTheme = localStorage.getItem(THEME_KEY);
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    applyTheme(savedTheme || (prefersDark ? 'dark' : 'light'));
+
+    themeToggle.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme');
+      applyTheme(current === 'dark' ? 'light' : 'dark');
+    });
+
+    function getChapterObj(book, chapter) {
+      return bibleData.find(item => item.book === book && item.chapter === Number(chapter));
+    }
+
+    function saveProgress() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        book: currentBook,
+        chapter: currentChapter,
+        verseIndex: currentVerseIndex
+      }));
+    }
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch {
+        return null;
+      }
+    }
+
+    function initData(data) {
+      bibleData = data;
+      const seen = new Set();
+      books = [];
+      for (const item of bibleData) {
+        if (!seen.has(item.book)) {
+          seen.add(item.book);
+          books.push(item.book);
+        }
+      }
+
+      bookSelect.innerHTML = books.map(b => `<option value="${b}">${b}</option>`).join('');
+
+      const saved = loadProgress();
+      if (saved && books.includes(saved.book)) {
+        currentBook = saved.book;
+        currentChapter = saved.chapter;
+        currentVerseIndex = saved.verseIndex || 0;
+      } else {
+        currentBook = books[0];
+        currentChapter = 1;
+        currentVerseIndex = 0;
+      }
+
+      bookSelect.value = currentBook;
+      populateChapters(currentBook);
+      chapterSelect.value = String(currentChapter);
+      typingInput.disabled = false;
+      fileFallback.style.display = 'none';
+      renderVerse();
+    }
+
+    function populateChapters(book) {
+      const chapters = bibleData
+        .filter(item => item.book === book)
+        .map(item => item.chapter)
+        .sort((a, b) => a - b);
+
+      chapterSelect.innerHTML = chapters.map(ch => `<option value="${ch}">${ch}장</option>`).join('');
+      if (!chapters.includes(Number(currentChapter))) {
+        currentChapter = chapters[0];
+      }
+    }
+
+    function renderTargetChars(target, input) {
+      let html = '';
+      for (let i = 0; i < target.length; i++) {
+        const ch = target[i];
+        const safeCh = ch === ' ' ? ' ' : ch.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        if (i < input.length) {
+          html += input[i] === ch
+            ? `<span class="char-correct">${safeCh}</span>`
+            : `<span class="char-wrong">${safeCh}</span>`;
+        } else if (i === input.length) {
+          html += `<span class="char-current">${safeCh}</span>`;
+        } else {
+          html += safeCh;
+        }
+      }
+      targetTextEl.innerHTML = html;
+    }
+
+    function updateStats(target, input) {
+      let correct = 0;
+      for (let i = 0; i < input.length; i++) {
+        if (input[i] === target[i]) correct++;
+      }
+      const accuracy = input.length === 0 ? 100 : Math.round((correct / input.length) * 100);
+      accuracyStat.textContent = `${accuracy}%`;
+
+      if (startTime && input.length > 0) {
+        const elapsedMin = (Date.now() - startTime) / 60000;
+        const cpm = elapsedMin > 0 ? Math.round(input.length / elapsedMin) : 0;
+        cpmStat.textContent = String(cpm);
+      } else {
+        cpmStat.textContent = '0';
+      }
+    }
+
+    function renderVerse() {
+      const chObj = getChapterObj(currentBook, currentChapter);
+      if (!chObj || !chObj.verses.length) return;
+
+      if (currentVerseIndex >= chObj.verses.length) currentVerseIndex = chObj.verses.length - 1;
+      if (currentVerseIndex < 0) currentVerseIndex = 0;
+
+      const v = chObj.verses[currentVerseIndex];
+      verseTitle.textContent = `${chObj.book} ${chObj.chapter}:${v.verse}`;
+      verseCounter.textContent = `${currentVerseIndex + 1} / ${chObj.verses.length}절`;
+      progressStat.textContent = `${currentVerseIndex + 1} / ${chObj.verses.length}`;
+
+      typingInput.value = '';
+      startTime = null;
+      doneBanner.style.display = 'none';
+      renderTargetChars(v.text, '');
+      updateStats(v.text, '');
+      saveProgress();
+      typingInput.focus();
+    }
+
+    function moveNextVerse() {
+      const chObj = getChapterObj(currentBook, currentChapter);
+      if (!chObj) return;
+
+      if (currentVerseIndex < chObj.verses.length - 1) {
+        currentVerseIndex++;
+        renderVerse();
+      } else {
+        doneBanner.style.display = 'block';
+      }
+    }
+
+    bookSelect.addEventListener('change', () => {
+      currentBook = bookSelect.value;
+      currentChapter = 1;
+      currentVerseIndex = 0;
+      populateChapters(currentBook);
+      chapterSelect.value = String(currentChapter);
+      renderVerse();
+    });
+
+    chapterSelect.addEventListener('change', () => {
+      currentChapter = Number(chapterSelect.value);
+      currentVerseIndex = 0;
+      renderVerse();
+    });
+
+    prevBtn.addEventListener('click', () => {
+      if (currentVerseIndex > 0) {
+        currentVerseIndex--;
+        renderVerse();
+      }
+    });
+
+    nextBtn.addEventListener('click', moveNextVerse);
+
+    resetBtn.addEventListener('click', () => {
+      currentVerseIndex = 0;
+      renderVerse();
+    });
+
+    typingInput.addEventListener('input', () => {
+      const chObj = getChapterObj(currentBook, currentChapter);
+      if (!chObj) return;
+      const target = chObj.verses[currentVerseIndex].text;
+      const input = typingInput.value;
+
+      if (!startTime && input.length > 0) {
+        startTime = Date.now();
+      }
+
+      renderTargetChars(target, input);
+      updateStats(target, input);
+
+      if (input === target) {
+        doneBanner.style.display = 'none';
+      }
+    });
+
+    typingInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const chObj = getChapterObj(currentBook, currentChapter);
+        if (!chObj) return;
+        const target = chObj.verses[currentVerseIndex].text;
+        if (typingInput.value.trim() === target.trim()) {
+          moveNextVerse();
+        }
+      }
+    });
+
+    jsonFileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          initData(JSON.parse(reader.result));
+        } catch {
+          alert('올바른 JSON 파일이 아닙니다.');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    });
+
+    fetch('./bible_krv.json')
+      .then(res => {
+        if (!res.ok) throw new Error('fetch failed');
+        return res.json();
+      })
+      .then(data => initData(data))
+      .catch(() => {
+        verseTitle.textContent = '파일을 선택해 주세요';
+        fileFallback.style.display = 'block';
+      });
+  </script>
+</body>
+</html>
